@@ -1,22 +1,27 @@
-# Desafio da Vida Real — Pixel Quest
+# FREELA — O preço do dinheiro
 
-Aventura de plataforma em pixel art sobre autocuidado e equilíbrio no cotidiano profissional. Site estático, sem backend e sem dependências.
+Aventura narrativa de plataforma em pixel art. Lucas quer ajudar a família, mas, sem conseguir emprego, aceita trabalhos ilegais de entrega e entra em um ciclo de dinheiro fácil, ganância, medo e violência.
+
+## Experiência
+
+- Cinco capítulos: a primeira corrida, dinheiro fácil, ganância, sem volta e a última noite.
+- Plataforma 2D com corrida, salto, obstáculos, plataformas elevadas e encontros interativos.
+- Decisões narrativas que alteram dinheiro, energia, estresse e o rumo emocional da história.
+- Desfecho trágico e reflexão sobre como o crime afeta quem participa e as famílias ao redor.
+- Interface adaptável para celular e computador. No celular, jogar na horizontal.
+- Projeto estático: não precisa de banco de dados, servidor ou etapa de build.
 
 ## Controles
-- **Celular:** jogue com o aparelho na horizontal. Use os botões na tela para esquerda, direita, pular e interagir.
-- **Computador:** A/D ou setas para andar; Espaço, W ou seta para cima para pular; E para interagir.
-- O botão **Tela cheia** amplia a área de jogo quando o navegador permite.
 
-## Aventura
-- Cinco capítulos com cenários diferentes: bairro, escritório, fábrica, parque e encerramento.
-- Cada capítulo tem duração mínima de dois minutos, tarefas de exploração, itens para encontrar e duas conversas obrigatórias.
-- Parkour, obstáculos, escolhas narrativas e consequências nos indicadores de energia, estresse, saúde e equipe.
-- O resultado final depende das escolhas realizadas durante a jornada.
+- **Celular:** gire o aparelho para a horizontal. Use os botões sobre o cenário: esquerda, direita, pular e interagir.
+- **Computador:** A/D ou setas para andar; Espaço, W ou seta para cima para pular; E ou X para interagir.
+- **Tela cheia:** botão no canto superior direito, quando permitido pelo navegador.
 
 ## Publicar na Vercel
+
 1. Acesse https://vercel.com/new.
 2. Importe `vgabrielbt-sudo/desafio-da-vida-real`.
 3. Selecione **Other** (site estático), sem build command e sem output directory customizado.
 4. Clique em **Deploy**.
 
-A duração mínima planejada é de 10 minutos de tempo de jogo (cinco capítulos de dois minutos), além das conversas e transições.
+O jogo é executado diretamente pelo `index.html`.
