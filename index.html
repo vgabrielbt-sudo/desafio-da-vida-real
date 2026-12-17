@@ -29,6 +29,12 @@
 .ctrl{width:clamp(48px,8vw,62px);height:clamp(46px,8vw,58px);border:1px solid #e6f0e866;border-radius:15px;background:linear-gradient(145deg,#385360eF,#172a35eF);color:white;font-size:20px;font-weight:800;box-shadow:0 4px 0 #071219a8;touch-action:none;user-select:none;-webkit-user-select:none}
 .ctrl:active,.ctrl.pressed{transform:translateY(3px);box-shadow:0 1px 0 #071219;background:#567481}
 .ctrl.jump{background:linear-gradient(145deg,#6e9da8,#315462)}.ctrl.action{width:clamp(72px,12vw,100px);font-size:10px;letter-spacing:.06em;background:linear-gradient(145deg,#e4bc6d,#a8793f);color:#1d2b30;border-color:#ffdf9b}
+#dialog.intro{width:min(700px,95vw);padding:clamp(22px,4vw,38px);border:1px solid #b9a47c;background:linear-gradient(135deg,#263e43f5,#15272ff7);box-shadow:0 24px 90px #000b, inset 0 0 0 5px #ffffff08}
+#dialog.intro:after{content:' ';display:block;height:74px;margin:18px -4px 0;background:linear-gradient(180deg,transparent,#15232a),repeating-linear-gradient(90deg,#a66f50 0 22px,#d0a477 22px 43px,#647f79 43px 64px);clip-path:polygon(0 55%,8% 55%,8% 25%,19% 25%,19% 42%,30% 42%,30% 8%,43% 8%,43% 35%,55% 35%,55% 0,70% 0,70% 33%,83% 33%,83% 14%,100% 14%,100% 100%,0 100%)}
+#dialog.intro h1{font-size:clamp(30px,6vw,54px);max-width:600px;letter-spacing:-.055em;margin:15px 0;color:#fff0cf;text-shadow:3px 3px 0 #754e3a}
+#dialog.intro .kicker{color:#f4ce81}
+#dialog.intro p{max-width:590px}
+#dialog.intro .primary{min-width:190px;border-radius:999px;background:#f1cc82;box-shadow:0 4px 0 #8b633b}
 #overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:#08131bc9;backdrop-filter:blur(5px)}
 #overlay.hidden{display:none}
 .dialog{width:min(590px,94vw);max-height:min(88dvh,680px);overflow:auto;background:linear-gradient(145deg,#243942,#14252d);border:1px solid #82979a;border-radius:13px;padding:clamp(18px,3vw,30px);box-shadow:0 20px 70px #0009;touch-action:pan-y;position:relative}
@@ -82,7 +88,7 @@ let platforms=[],hazards=[],markers=[],npcs=[],goalX=0,worldTime=0;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function updateStats(){for(const k of ['energy','stress']){$(k).style.width=stats[k]+'%';$(k+'N').textContent=Math.round(stats[k])} $('cash').style.width=clamp(stats.cash/1600*100,0,100)+'%';$('cashN').textContent='R$ '+stats.cash.toLocaleString('pt-BR')}
 function change(d){for(const k in d){if(k==='cash')stats.cash=Math.max(0,stats.cash+d[k]);else stats[k]=clamp(stats[k]+d[k],0,100)}updateStats()}
-function show(kicker,title,body,button,fn){dialogLock=true;overlay.classList.remove('hidden');dialog.innerHTML='<div class="kicker">'+kicker+'</div><h1>'+title+'</h1>'+body+(button?'<button class="primary" id="dialogAction">'+button+'</button>':'');if(button)$('dialogAction').onclick=fn}
+function show(kicker,title,body,button,fn){dialogLock=true;dialog.classList.toggle('intro',kicker==='UMA HISTÓRIA INTERATIVA');overlay.classList.remove('hidden');dialog.innerHTML='<div class="kicker">'+kicker+'</div><h1>'+title+'</h1>'+body+(button?'<button class="primary" id="dialogAction">'+button+'</button>':'');if(button)$('dialogAction').onclick=fn}
 function close(){overlay.classList.add('hidden');dialogLock=false}
 function hint(s){$('hint').textContent=s;$('hint').classList.add('show');hintTimer=2.4}
 function beginStage(){const s=stages[stage];$('chapter').textContent=s.name;$('objectiveText').textContent=s.goal;player={x:70,y:VH-90,w:29,h:43,vx:0,vy:0,onGround:false,face:1,inv:0};camera=0;worldTime=0;platforms=[];hazards=[];markers=[];npcs=[];goalX=s.length-130;
@@ -135,35 +141,57 @@ function drawPerson(x,y,shirt='#bd875f',isPlayer=false,npcIndex=0){
  }
  if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-2,34,49,'#ffffff66');
 }
-function background(){const s=stages[stage],g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,s.sky);g.addColorStop(.58,stage>=2?'#766d70':'#c4a58a');g.addColorStop(1,'#b9a184');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
- // luz atmosférica e nuvens suaves em planos distantes
- const sun=ctx.createRadialGradient(VW*.78,VH*.2,8,VW*.78,VH*.2,VW*.48);sun.addColorStop(0,'#ffe3ad55');sun.addColorStop(1,'#ffe3ad00');ctx.fillStyle=sun;ctx.fillRect(0,0,VW,VH);
- // Morros e casas distantes: cada camada acompanha a câmera em velocidade própria.
- for(let i=0;i<12;i++){const x=((i*190-camera*.09)%(VW+210))-100;const h=90+(i%4)*24;drawRect(x,VH-245-h,130,h,s.far);drawRect(x+8,VH-245-h+8,114,5,'#d7c2a044');for(let w=0;w<3;w++)drawRect(x+15+w*34,VH-245-h+24,17,19,'#e8c98c55')}
- // Camada intermediária: viela, fachadas irregulares, telhas e janelas.
- for(let i=0;i<10;i++){let x=((i*210-camera*.24)%(VW+230))-110;let y=VH-188-(i%3)*21;let colors=['#a47760','#c2a17a','#73877d','#9b6b5d','#6d7770'];shadeRect(x,y,150,145,[[0,'#e0bd91'],[.12,colors[i%5]],[.72,colors[i%5]],[1,'#4d514c']]);drawRect(x,y,150,4,'#f0d2a0');drawRect(x+3,y+8,5,126,'#ffffff18');drawRect(x-4,y-7,158,9,'#493d39');drawRect(x-2,y-7,154,2,'#b89a79');for(let w=0;w<3;w++){drawRect(x+15+w*42,y+28,24,28,'#283d46');shadeRect(x+18+w*42,y+31,18,22,[[0,'#d5d3b0'],[.5,'#8fa9a2'],[1,'#405d60']]);drawRect(x+15+w*42,y+57,24,3,'#4b3d35');drawRect(x+19+w*42,y+34,2,17,'#e4d8b566')}drawRect(x+58,y+82,34,63,'#493b35');drawRect(x+61,y+85,28,57,'#735442');drawRect(x+4,y+139,142,6,'#51453d');drawRect(x+10,y+18,126,2,'#ffffff20')}
- // Fios cruzando a viela com leve oscilação.
- ctx.strokeStyle='#202a32aa';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(0,65+i*18);ctx.quadraticCurveTo(VW*.45,100+i*16+Math.sin(frame*.012+i)*4,VW,72+i*19);ctx.stroke()}
- for(let i=0;i<9;i++){let x=((i*150-camera*.43)%(VW+160))-80;drawRect(x,VH-88,42,24,'#423d37');drawRect(x+5,VH-82,31,11,'#7d6d5d')}
-
- if(stage===0){for(let i=0;i<7;i++){let x=((i*310-camera*.32)%(VW+280))-120;drawRect(x,VH-175,140,90,['#a47760','#c2a17a','#73877d'][i%3]);drawRect(x+22,VH-153,23,25,'#9cc1bf');drawRect(x+85,VH-153,23,25,'#9cc1bf')}}
- if(stage===1){for(let i=0;i<8;i++){let x=((i*230-camera*.28)%(VW+200))-100;drawRect(x,VH-220,155,135,'#665c58');drawRect(x+20,VH-195,34,38,'#e5b78a');drawRect(x+85,VH-195,34,38,'#e5b78a')}}
- if(stage>=2){drawRect(0,VH-180,VW,110,'#151f2a55');for(let i=0;i<7;i++){let x=((i*270-camera*.22)%(VW+250))-100;drawRect(x,VH-250,170,180,'#1b2834');drawRect(x+20,VH-225,30,42,'#e9b76c55');drawRect(x+105,VH-225,30,42,'#e9b76c55')}}
- // base do chão com gradiente real de cimento e terra
- shadeRect(0,VH-66,VW,66,[[0,'#b3a18a'],[.12,'#77756c'],[.5,'#575b56'],[1,'#343d3b']]);
- shadeRect(0,VH-68,VW,7,[[0,'#d9c6a0'],[.55,'#a68d6d'],[1,'#625b50']]);
- // placas irregulares, bordas gastas e remendos
- for(let x=-(camera%112);x<VW;x+=112){
-   shadeRect(x+5,VH-55,46,24,[[0,'#77776d55'],[.55,'#555e5b66'],[1,'#343d3d88']]);
-   drawRect(x+7,VH-53,42,1,'#c7b79a55');drawRect(x+10,VH-33,32,1,'#242e2d77');
-   drawRect(x+58,VH-18,21,4,'#252e2d77');drawRect(x+82,VH-47,8,3,'#c2b18d66');
+function background(){
+ const s=stages[stage],night=stage>=2;
+ // Céu em faixas discretas: paleta pixel art, sem borrão fotográfico.
+ const sky=night?['#182536','#26384a','#354452','#46505a']:stage===1?['#d18b67','#e5a477','#efbd8b','#d8ad88']:['#76a9b4','#8eb8b8','#b4c4ad','#d4c3a0'];
+ const bandH=VH/4;sky.forEach((c,i)=>drawRect(0,i*bandH,VW,bandH+1,c));
+ // Dithering leve no horizonte, em padrão regular de pixels.
+ for(let y=VH*.38;y<VH*.67;y+=8)for(let x=((Math.floor(y/8)%2)*4);x<VW;x+=8)if((x+y)%5<2)drawRect(x,y,3,2,night?'#d4b99518':'#fff0c022');
+ // Nuvens e sol em blocos, longe e com pouco contraste.
+ if(!night){drawRect(VW*.72,VH*.14,42,10,'#ffe0a5');drawRect(VW*.75,VH*.12,28,5,'#ffe8b8');for(let i=0;i<4;i++){let x=((i*260-camera*.035)%(VW+180))-70;drawRect(x,65+i%2*28,48,7,'#f0dfc055');drawRect(x+13,58+i%2*28,27,7,'#f0dfc055')}}
+ // Morros distantes em três silhuetas, cada uma com velocidade própria.
+ const hills=[{y:VH*.48,c:night?'#263746':'#668b89',f:.045},{y:VH*.53,c:night?'#202f3d':'#557b79',f:.075},{y:VH*.59,c:night?'#1b2a37':'#456b68',f:.11}];
+ hills.forEach((h,j)=>{ctx.fillStyle=h.c;ctx.beginPath();ctx.moveTo(0,VH);for(let x=0;x<=VW+20;x+=20){let yy=h.y-Math.sin((x+camera*h.f+j*80)/125)*26-Math.sin((x+camera*h.f)/49)*7;ctx.lineTo(x,yy)}ctx.lineTo(VW,VH);ctx.closePath();ctx.fill()});
+ // Casas distantes: silhuetas compactas, menos contraste que o plano jogável.
+ for(let i=0;i<19;i++){let x=((i*83-camera*.13)%(VW+100))-45,y=VH*.48+(i%4)*17,w=57+(i%3)*10,h=37+(i%4)*8;let c=night?'#263642':['#647c78','#71877d','#8a8170'][i%3];drawRect(x,y,w,h,c);drawRect(x-3,y-4,w+6,5,night?'#182833':'#4f625e');for(let q=0;q<2;q++)drawRect(x+8+q*25,y+12,10,12,night?'#b68a5a66':'#d7c59a77')}
+ // Vegetação tropical em silhuetas de blocos entre as casas.
+ for(let i=0;i<10;i++){let x=((i*139-camera*.2)%(VW+100))-35,y=VH*.63-(i%3)*15;drawRect(x+10,y+13,5,28,night?'#293d37':'#536c4b');drawRect(x,y,25,19,night?'#29443b':'#557b50');drawRect(x+7,y-7,23,17,night?'#315044':'#6c8d55');drawRect(x+18,y+5,16,15,night?'#253f37':'#4c704a')}
+ // Morro habitado: blocos de casas irregulares, fachadas coloridas e lajes.
+ const wallColors=night?['#4b5052','#55504d','#414e53','#65534b']:['#d2a16f','#d7c4a0','#8da99b','#c47e68','#7297a1','#d6b65f','#a8a18b','#b87559'];
+ for(let i=0;i<17;i++){
+  let x=((i*91-camera*.29)%(VW+150))-65,step=i%5,y=VH*.55-step*18-(i%3)*8,w=67+(i%4)*9,h=61+(i%3)*12,c=wallColors[i%wallColors.length];
+  shadeRect(x,y,w,h,[[0,night?'#858078': '#f0d1a0'],[.08,c],[.72,c],[1,night?'#282f34':'#66564b']]);
+  drawRect(x-3,y-5,w+6,6,night?'#343d43':'#554a40');drawRect(x+3,y+3,w-6,2,night?'#b8a17a55':'#fff0c077');
+  // Reboco falhado e tijolos aparentes.
+  for(let q=0;q<4;q++){let bx=x+5+(q*17+i*7)%(w-18),by=y+18+(q*13)%(h-25);drawRect(bx,by,8+(q%2)*5,3,night?'#c0a17b55':'#79574677');drawRect(bx+2,by+4,5,2,night?'#171f25':'#a96f51')}
+  // Janelas com moldura, vidro e sombra.
+  for(let q=0;q<2+(i%2);q++){let wx=x+9+q*25,wy=y+15+(q%2)*7;drawRect(wx-2,wy-2,17,19,night?'#292d31':'#55483e');drawRect(wx,wy,13,14,night?'#d6a66b':'#8eb5b3');drawRect(wx+2,wy+2,9,10,night?'#8b785f':'#c0d0b4');drawRect(wx+6,wy,2,14,'#4c514c');drawRect(wx-2,wy+15,17,3,'#403d39')}
+  // Portas e puxadinhos de ferro.
+  if(i%3===0){drawRect(x+w-20,y+h-28,14,28,'#514239');drawRect(x+w-17,y+h-25,8,23,'#826348')}
+  if(i%4===1){drawRect(x+w-4,y-15,3,17,'#333d3c');drawRect(x+w+8,y-15,3,17,'#333d3c');drawRect(x+w-4,y-15,15,2,'#333d3c')}
+  // Caixa d'água azul no topo.
+  if(i%3===1){drawRect(x+w-25,y-19,22,16,'#263c4b');drawRect(x+w-23,y-17,18,12,night?'#456477':'#4389a4');drawRect(x+w-22,y-17,16,2,'#9bc3cb');drawRect(x+w-19,y-1,2,5,'#343d40');drawRect(x+w-7,y-1,2,5,'#343d40')}
+  // Antenas e varais.
+  if(i%4===2){drawRect(x+13,y-25,2,20,'#303b40');drawRect(x+7,y-22,14,2,'#303b40');drawRect(x+11,y-29,7,2,'#303b40')}
+  if(i%5===0){drawRect(x+8,y-11,w-16,2,'#333b3c');drawRect(x+17,y-9,3,9,'#d8b7a0');drawRect(x+31,y-9,4,8,'#7d9caa');drawRect(x+46,y-9,3,9,'#c58a72')}
  }
- // rachaduras bifurcadas e pequenos cascalhos
- ctx.strokeStyle='#202a2a99';ctx.lineWidth=1;
- for(let i=0;i<9;i++){let x=((i*137-camera*.7)%(VW+60))-20;ctx.beginPath();ctx.moveTo(x,VH-64);ctx.lineTo(x+8,VH-53);ctx.lineTo(x+3,VH-44);ctx.lineTo(x+12,VH-37);ctx.moveTo(x+3,VH-44);ctx.lineTo(x-5,VH-39);ctx.stroke()}
+ // Fiação e postes: ficam acima da faixa de circulação.
+ for(let i=0;i<3;i++){let py=VH*.27+i*23;ctx.strokeStyle=night?'#0e1822cc':'#26343a99';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,py);ctx.quadraticCurveTo(VW*.47,py+22+Math.sin(frame*.012+i)*3,VW,py+7);ctx.stroke()}
+ for(let i=0;i<3;i++){let px=((i*390-camera*.25)%(VW+100))-30;drawRect(px,VH*.23,4,VH*.48,night?'#26333a':'#4a4d48');drawRect(px-5,VH*.27,14,3,'#343e42');drawRect(px-3,VH*.31,11,2,'#343e42')}
+ // Beco em primeiro plano: laterais e escadaria decorativa, mantendo centro limpo.
+ drawRect(0,VH-102,VW,VH,'#293537');drawRect(0,VH-102,VW,5,night?'#69706b':'#c2ae8e');
+ for(let i=0;i<12;i++){let x=((i*94-camera*.48)%(VW+100))-40;drawRect(x,VH-99,72,5,'#8d8374');drawRect(x+4,VH-94,64,3,'#3c4543');drawRect(x+10,VH-88,47,2,'#a99b83')}
+ // Piso jogável com paleta de cimento/terra em faixas e placas pixeladas.
+ shadeRect(0,VH-66,VW,66,[[0,night?'#77716a':'#a99b83'],[.12,night?'#555b5a':'#77766d'],[.55,night?'#41494b':'#5d625d'],[1,'#303a3a']]);
+ drawRect(0,VH-67,VW,3,night?'#9a8c79':'#d0b994');
+ for(let x=-(camera%112);x<VW;x+=112){
+  drawRect(x+4,VH-56,48,23,'#77776b55');drawRect(x+8,VH-53,40,2,'#c9b99a55');drawRect(x+12,VH-35,31,2,'#252f2e88');
+  drawRect(x+62,VH-18,22,3,'#222d2d88');drawRect(x+85,VH-47,9,3,'#c2b18d66');
+ }
+ ctx.strokeStyle='#202a2a99';ctx.lineWidth=1;for(let i=0;i<9;i++){let x=((i*137-camera*.7)%(VW+60))-20;ctx.beginPath();ctx.moveTo(x,VH-64);ctx.lineTo(x+8,VH-53);ctx.lineTo(x+3,VH-44);ctx.lineTo(x+12,VH-37);ctx.moveTo(x+3,VH-44);ctx.lineTo(x-5,VH-39);ctx.stroke()}
  for(let i=0;i<22;i++){let x=((i*61-camera*.82)%(VW+40))-20,y=VH-12-(i*17%44);drawRect(x,y,3+(i%3),2,i%2?'#c4b59a88':'#202a2a88')}
- // poças com reflexo e borda úmida
- for(let i=0;i<4;i++){let x=((i*260-camera*.5)%(VW+100))-40;shadeRect(x,VH-25,31,5,[[0,'#a9c1bc99'],[.5,'#607d7eaa'],[1,'#303f43aa']],false);drawRect(x+4,VH-25,18,1,'#e0e0c988')}
+ for(let i=0;i<4;i++){let x=((i*260-camera*.5)%(VW+100))-40;drawRect(x,VH-25,31,5,'#526d70');drawRect(x+4,VH-25,18,1,'#d0d4bd')}
 }
 function draw(){const s=stages[stage];background();ctx.save();ctx.translate(-camera,0);
  platforms.forEach(p=>{shadeRect(p.x,p.y,p.w,p.h,[[0,'#a99b84'],[.18,'#746e65'],[.65,'#4d4b47'],[1,'#292f31']]);drawRect(p.x,p.y,p.w,3,'#d0b993');drawRect(p.x+3,p.y+5,p.w-6,2,'#c2b49a55');for(let q=0;q<Math.floor(p.w/18);q++)drawRect(p.x+q*18+5,p.y+9,7,2,'#252c2d66')});
