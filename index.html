@@ -111,35 +111,52 @@ function shadeRect(x,y,w,h,stops,vertical=true){
 }
 function drawPerson(x,y,shirt='#bd875f',isPlayer=false,npcIndex=0){
  const moving=isPlayer&&Math.abs(player.vx)>1&&player.onGround;
- const stride=moving?Math.sin(frame*.34)*3.5:0,bob=moving?Math.abs(Math.sin(frame*.34))*1.4:0;
+ const stride=moving?Math.sin(frame*.34)*4:0,bob=moving?Math.abs(Math.sin(frame*.34))*1.5:0;
  const skin=['#8b553f','#b97855','#d09a73','#9d654d'][npcIndex%4];
- const dark='#20242a';
- ctx.fillStyle='#10182088';ctx.beginPath();ctx.ellipse(x+15,y+45,14,3.5,0,0,Math.PI*2);ctx.fill();
- // tênis e pernas com volume
- shadeRect(x+6,y+33+stride,8,11-stride*.2,[ [0,'#48505a'],[.45,'#222c35'],[1,'#111a21'] ]);
- shadeRect(x+18,y+33-stride,8,11+stride*.2,[[0,'#48505a'],[.5,'#26313a'],[1,'#111820']]);
- drawRect(x+4,y+42+stride*.2,11,3,'#151c22');drawRect(x+17,y+42-stride*.2,12,3,'#151c22');
- // tronco, mangas e costuras
- shadeRect(x+5,y+21-bob,20,15,[[0,shirt],[.45,shirt],[1,'#27333a']]);
- shadeRect(x+1,y+23-bob,6,12,[[0,shirt],[1,'#303b40']]);shadeRect(x+23,y+23-bob,6,12,[[0,shirt],[1,'#26333a']]);
- drawRect(x+8,y+24-bob,2,10,'#ffffff22');drawRect(x+20,y+23-bob,1,11,'#10182055');
- // pescoço, rosto e orelhas
- drawRect(x+11,y+17-bob,9,7,skin);shadeRect(x+7,y+5-bob,17,19,[[0,'#e0a17a'],[.45,skin],[1,'#754735']]);
- drawRect(x+5,y+12-bob,3,6,skin);drawRect(x+23,y+12-bob,3,6,'#9a624c');
- // nariz, olhos e sobrancelhas orientados
- const eyeX=isPlayer&&player.face<0?10:19;drawRect(x+eyeX,y+11-bob,2,3,'#171d22');drawRect(x+eyeX-1,y+9-bob,4,1,'#4c3028');
- drawRect(x+(isPlayer&&player.face<0?8:20),y+16-bob,4,1,'#704333');
+ const outline='#172127',shade='#27323a',light='#f0c5a0';
+ const facing=isPlayer?player.face:1,headY=y+5-bob;
+ // Sombra e silhueta para separar o personagem do cenário.
+ ctx.fillStyle='#10182099';ctx.beginPath();ctx.ellipse(x+15,y+46,13,3.5,0,0,Math.PI*2);ctx.fill();
+ // Pernas articuladas, calça com duas tonalidades e tênis visíveis.
+ drawRect(x+7,y+32+stride,8,11,outline);drawRect(x+8,y+33+stride,6,8,'#35434b');
+ drawRect(x+18,y+32-stride,8,11,outline);drawRect(x+19,y+33-stride,6,8,'#222e37');
+ drawRect(x+5,y+42+stride,11,4,outline);drawRect(x+6,y+42+stride,8,2,'#a9b0aa');
+ drawRect(x+17,y+42-stride,12,4,outline);drawRect(x+18,y+42-stride,8,2,'#a9b0aa');
+ // Tronco com gola, mangas, barra e pequenos detalhes de tecido.
+ drawRect(x+4,y+21-bob,22,14,outline);shadeRect(x+6,y+22-bob,18,12,[[0,shirt],[.55,shirt],[1,'#303b42']]);
+ drawRect(x+2,y+23-bob,5,10,outline);drawRect(x+3,y+24-bob,3,8,shirt);
+ drawRect(x+24,y+23-bob,5,10,outline);drawRect(x+25,y+24-bob,3,8,shirt);
+ drawRect(x+11,y+21-bob,7,3,isPlayer?'#a9c4c6':'#d2c2a0');
+ drawRect(x+8,y+33-bob,14,2,'#111b22');drawRect(x+9,y+25-bob,2,7,'#ffffff30');
+ // Braços em balanço para dar leitura de movimento.
+ drawRect(x+1,y+31-bob+stride*.35,5,7,skin);drawRect(x+24,y+30-bob-stride*.35,5,7,skin);
+ drawRect(x+1,y+36-bob+stride*.35,5,2,'#704735');drawRect(x+24,y+35-bob-stride*.35,5,2,'#704735');
+ // Cabeça, orelhas e cabelo.
+ drawRect(x+7,headY+2,18,18,outline);drawRect(x+8,headY+3,16,16,skin);
+ drawRect(x+6,headY+9,3,6,skin);drawRect(x+24,headY+9,3,6,'#9a624c');
+ // Sombra lateral do rosto e nariz.
+ drawRect(x+8,headY+14,15,4,'#75473555');
+ const eyeX=facing<0?10:19;
+ drawRect(x+eyeX,headY+8,2,3,'#171d22');drawRect(x+eyeX-1,headY+6,4,1,'#4c3028');
+ drawRect(x+(facing<0?8:21),headY+12,3,2,'#8a503c');
+ drawRect(x+(facing<0?10:17),headY+16,5,1,'#603d35');
  if(isPlayer){
-   // cabelo aparecendo sob boné e boné em três tons
-   drawRect(x+6,y+3-bob,19,5,'#24242a');shadeRect(x+7,y-2-bob,18,7,[[0,'#66899a'],[.35,'#3c6478'],[1,'#1e3c50']]);
-   drawRect(x+20,y+1-bob,13,3,'#284b60');drawRect(x+10,y+4-bob,8,1,'#91b3bd');
-   drawRect(x+13,y+14-bob,5,1,'#f0c2a1');
+  // Lucas: boné de aba, cabelo aparente, costura e pequena mochila.
+  drawRect(x+7,headY-2,18,5,'#20242a');
+  shadeRect(x+7,headY-5,18,7,[[0,'#7899a4'],[.45,'#456e80'],[1,'#23475a']]);
+  drawRect(x+(facing<0?-2:20),headY-1,13,3,'#284b60');
+  drawRect(x+10,headY-1,10,1,'#b6cbd0');drawRect(x+15,headY-4,2,3,'#d3e0d8');
+  drawRect(x+23,y+23-bob,5,10,'#315365');drawRect(x+25,y+25-bob,2,6,'#7699a1');
+  drawRect(x+12,y+14-bob,5,1,light);
  }else{
-   drawRect(x+5,y+2-bob,20,6,['#29252a','#302821','#252d32','#382c29'][npcIndex%4]);
-   if(npcIndex===0){drawRect(x+4,y+4-bob,22,2,'#d0c1a2');drawRect(x+7,y+8-bob,18,2,'#4c3932')}
-   if(npcIndex===1){drawRect(x+6,y+1-bob,18,3,'#b98b4e')}
+  // NPCs têm cortes, acessórios e silhuetas diferentes para não parecerem cópias.
+  if(npcIndex===0){drawRect(x+6,headY-1,20,6,'#39312d');drawRect(x+5,headY+3,3,12,'#39312d');drawRect(x+7,headY+4,17,2,'#c2b39a')}
+  else if(npcIndex===1){drawRect(x+7,headY-2,18,5,'#29282b');drawRect(x+8,headY+1,16,2,'#b98b4e');drawRect(x+22,headY+4,3,8,'#29282b')}
+  else if(npcIndex===2){drawRect(x+6,headY-1,19,5,'#ddd0b4');drawRect(x+7,headY+2,17,3,'#6a5548');drawRect(x+9,headY+18,12,2,'#d1c0a4')}
+  else {drawRect(x+6,headY-2,19,6,'#342b2c');drawRect(x+6,headY+2,4,14,'#342b2c');drawRect(x+23,headY+2,3,13,'#342b2c');drawRect(x+8,headY+5,15,2,'#a96d59')}
  }
- if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-2,34,49,'#ffffff66');
+ // Brilho de contorno quando Lucas sofre dano.
+ if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-3,34,50,'#ffffff55');
 }
 function background(){
  const s=stages[stage],night=stage>=2;
@@ -148,8 +165,27 @@ function background(){
  const bandH=VH/4;sky.forEach((c,i)=>drawRect(0,i*bandH,VW,bandH+1,c));
  // Dithering leve no horizonte, em padrão regular de pixels.
  for(let y=VH*.38;y<VH*.67;y+=8)for(let x=((Math.floor(y/8)%2)*4);x<VW;x+=8)if((x+y)%5<2)drawRect(x,y,3,2,night?'#d4b99518':'#fff0c022');
- // Nuvens e sol em blocos, longe e com pouco contraste.
- if(!night){drawRect(VW*.72,VH*.14,42,10,'#ffe0a5');drawRect(VW*.75,VH*.12,28,5,'#ffe8b8');for(let i=0;i<4;i++){let x=((i*260-camera*.035)%(VW+180))-70;drawRect(x,65+i%2*28,48,7,'#f0dfc055');drawRect(x+13,58+i%2*28,27,7,'#f0dfc055')}}
+ // Nuvens em camadas: silhueta pixelada, volume e movimento lento independente da câmera.
+ if(!night){
+  drawRect(VW*.76,VH*.135,34,8,'#f4d59a');drawRect(VW*.785,VH*.115,24,6,'#ffe4ad');
+  for(let i=0;i<6;i++){
+   const x=((i*217-camera*(.018+i%2*.009)+frame*(.05+i%3*.012))%(VW+220))-110;
+   const y=VH*(.105+(i%4)*.075);
+   const w=58+(i%3)*19;
+   const cloud='#f0e8d0'+(i%2?'66':'88'),shade='#718f96'+'44';
+   drawRect(x+12,y+8,w,9,shade);drawRect(x+7,y+3,w-8,9,cloud);
+   drawRect(x+19,y-3,19,13,cloud);drawRect(x+34,y-7,23,17,cloud);
+   drawRect(x+51,y,18,11,cloud);drawRect(x+12,y+11,w-14,2,'#fff0d044');
+  }
+ }
+ // Pássaros pequenos cruzando o céu em bandos, com batida de asa sutil.
+ for(let i=0;i<9;i++){
+  const x=((i*151-camera*(.045+i%3*.012)+frame*(.35+i%3*.08))%(VW+90))-35;
+  const y=VH*(.17+(i%4)*.055)+Math.sin(frame*.035+i)*3;
+  const flap=Math.sin(frame*.12+i)*2.5;
+  ctx.strokeStyle=night?'#c5c9c477':'#34484b99';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(x-5,y+flap);ctx.quadraticCurveTo(x-2,y-3,x,y);ctx.quadraticCurveTo(x+3,y-3,x+6,y+flap);ctx.stroke();
+ }
  // Morros distantes em três silhuetas, cada uma com velocidade própria.
  const hills=[{y:VH*.48,c:night?'#263746':'#668b89',f:.045},{y:VH*.53,c:night?'#202f3d':'#557b79',f:.075},{y:VH*.59,c:night?'#1b2a37':'#456b68',f:.11}];
  hills.forEach((h,j)=>{ctx.fillStyle=h.c;ctx.beginPath();ctx.moveTo(0,VH);for(let x=0;x<=VW+20;x+=20){let yy=h.y-Math.sin((x+camera*h.f+j*80)/125)*26-Math.sin((x+camera*h.f)/49)*7;ctx.lineTo(x,yy)}ctx.lineTo(VW,VH);ctx.closePath();ctx.fill()});
