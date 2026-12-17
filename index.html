@@ -89,29 +89,59 @@ function beginStage(){const s=stages[stage];$('chapter').textContent=s.name;$('o
  for(let i=0;i<13;i++){const x=270+i*165+(i%3)*25;platforms.push({x,y:VH-105-(i%3)*40,w:90+(i%2)*32,h:14})}
  for(let i=0;i<12;i++){const x=390+i*175;hazards.push({x,w:35+(i%3)*12,h:22+(i%2)*17})}
  markers.push({x:Math.round(s.length*.66),used:false});
- const npcLines=[['Dona Cida','A gente só quer uma vida mais tranquila, meu filho. Não precisa carregar tudo sozinho.'],['Juninho','Tem gente que aparece oferecendo dinheiro rápido. Mas ninguém conta o preço depois.'],['Seu Naldo','Trabalho honesto demora, mas tu consegue dormir sem olhar por cima do ombro.'],['Bia','Lucas, tu anda estranho. Se tiver acontecendo alguma coisa, conversa comigo.']];
- for(let i=0;i<4;i++)npcs.push({x:230+i*430+(stage*83)%170,name:npcLines[i][0],line:npcLines[i][1],talked:false,shirt:['#a96c54','#567b78','#b08b4c','#79648e'][i]});
+ const npcLines=[
+ ['Dona Cida','Ô, Lucas… tua mãe passou aqui mais cedo. Estava preocupada com as contas.','Ela sempre tenta fazer parecer que está tudo bem. Mas eu vejo quando ela não dorme.','Não confunda cuidar da família com colocar sua vida em risco.'],
+ ['Juninho','Vi o Rafa te chamando. Esse papo de dinheiro fácil nunca vem sozinho.','Tu acha que eu não sei? Só que apareceu uma oportunidade e eu precisava do dinheiro.','O problema é que quem oferece o serviço fica longe do perigo. Quem carrega é que aparece.'],
+ ['Seu Naldo','Passei a vida trabalhando nessa rua. Já vi muito guri perder o rumo por causa de promessa.','Mas trabalho normal não paga tudo. Eu só queria dar uma vida melhor pra eles.','Vida melhor também é voltar pra casa inteiro. Pensa nisso antes de aceitar outra corrida.'],
+ ['Bia','Lucas, tu sumiu ontem. A mãe ficou acordada esperando. Aconteceu alguma coisa?','Não foi nada. Só tô fazendo uns corres.','Tu não precisa inventar história pra gente. Se estiver com medo, fala. A gente pode procurar ajuda.']
+ ];
+ for(let i=0;i<4;i++)npcs.push({x:230+i*430+(stage*83)%170,name:npcLines[i][0],line:npcLines[i][1],reply:npcLines[i][2],prompt:npcLines[i][3],talked:false,shirt:['#a96c54','#567b78','#b08b4c','#79648e'][i],type:i});
  show('CAPÍTULO '+(stage+1)+' / 5',s.name,s.intro+'<p><strong>'+s.place+'</strong> · Use ◀ ▶ para andar, ▲ para pular e INTERAGIR nos pontos marcados.</p>','ENTRAR NA FASE',()=>{close();mode='play'});
 }
 function drawRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function drawPerson(x,y,shirt='#bd875f',isPlayer=false){
- const step=isPlayer&&Math.abs(player.vx)>1&&player.onGround?Math.sin(frame*.34)*3:0;
- const bob=isPlayer&&player.onGround&&Math.abs(player.vx)>1?Math.abs(Math.sin(frame*.34))*1.5:0;
- // sombra e pernas articuladas
- ctx.fillStyle='#11182066';ctx.beginPath();ctx.ellipse(x+15,y+44,13,3,0,0,Math.PI*2);ctx.fill();
- drawRect(x+7,y+34+step,7,10-step,'#273039');drawRect(x+18,y+34-step,7,10+step,'#273039');
- drawRect(x+5,y+22-bob,20,15,shirt);drawRect(x+2,y+24-bob,5,12,shirt);drawRect(x+23,y+24-bob,5,12,shirt);
- drawRect(x+7,y+5-bob,16,18,'#b97855');drawRect(x+9,y+9-bob,3,3,'#171e24');drawRect(x+19,y+9-bob,3,3,'#171e24');
- // cabelo, boné e aba do Lucas
- if(isPlayer){drawRect(x+5,y+2-bob,20,6,'#20252b');drawRect(x+8,y-2-bob,16,5,'#314d61');drawRect(x+20,y+1-bob,13,3,'#314d61');drawRect(x+13,y+15-bob,5,2,'#f0d2b0')}
- else {drawRect(x+5,y+2-bob,20,7,'#28262a')}
+function shadeRect(x,y,w,h,stops,vertical=true){
+ const grad=vertical?ctx.createLinearGradient(x,y,x,y+h):ctx.createLinearGradient(x,y,x+w,y);
+ stops.forEach(([p,col])=>grad.addColorStop(p,col));ctx.fillStyle=grad;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
+}
+function drawPerson(x,y,shirt='#bd875f',isPlayer=false,npcIndex=0){
+ const moving=isPlayer&&Math.abs(player.vx)>1&&player.onGround;
+ const stride=moving?Math.sin(frame*.34)*3.5:0,bob=moving?Math.abs(Math.sin(frame*.34))*1.4:0;
+ const skin=['#8b553f','#b97855','#d09a73','#9d654d'][npcIndex%4];
+ const dark='#20242a';
+ ctx.fillStyle='#10182088';ctx.beginPath();ctx.ellipse(x+15,y+45,14,3.5,0,0,Math.PI*2);ctx.fill();
+ // tênis e pernas com volume
+ shadeRect(x+6,y+33+stride,8,11-stride*.2,[ [0,'#48505a'],[.45,'#222c35'],[1,'#111a21'] ]);
+ shadeRect(x+18,y+33-stride,8,11+stride*.2,[[0,'#48505a'],[.5,'#26313a'],[1,'#111820']]);
+ drawRect(x+4,y+42+stride*.2,11,3,'#151c22');drawRect(x+17,y+42-stride*.2,12,3,'#151c22');
+ // tronco, mangas e costuras
+ shadeRect(x+5,y+21-bob,20,15,[[0,shirt],[.45,shirt],[1,'#27333a']]);
+ shadeRect(x+1,y+23-bob,6,12,[[0,shirt],[1,'#303b40']]);shadeRect(x+23,y+23-bob,6,12,[[0,shirt],[1,'#26333a']]);
+ drawRect(x+8,y+24-bob,2,10,'#ffffff22');drawRect(x+20,y+23-bob,1,11,'#10182055');
+ // pescoço, rosto e orelhas
+ drawRect(x+11,y+17-bob,9,7,skin);shadeRect(x+7,y+5-bob,17,19,[[0,'#e0a17a'],[.45,skin],[1,'#754735']]);
+ drawRect(x+5,y+12-bob,3,6,skin);drawRect(x+23,y+12-bob,3,6,'#9a624c');
+ // nariz, olhos e sobrancelhas orientados
+ const eyeX=isPlayer&&player.face<0?10:19;drawRect(x+eyeX,y+11-bob,2,3,'#171d22');drawRect(x+eyeX-1,y+9-bob,4,1,'#4c3028');
+ drawRect(x+(isPlayer&&player.face<0?8:20),y+16-bob,4,1,'#704333');
+ if(isPlayer){
+   // cabelo aparecendo sob boné e boné em três tons
+   drawRect(x+6,y+3-bob,19,5,'#24242a');shadeRect(x+7,y-2-bob,18,7,[[0,'#66899a'],[.35,'#3c6478'],[1,'#1e3c50']]);
+   drawRect(x+20,y+1-bob,13,3,'#284b60');drawRect(x+10,y+4-bob,8,1,'#91b3bd');
+   drawRect(x+13,y+14-bob,5,1,'#f0c2a1');
+ }else{
+   drawRect(x+5,y+2-bob,20,6,['#29252a','#302821','#252d32','#382c29'][npcIndex%4]);
+   if(npcIndex===0){drawRect(x+4,y+4-bob,22,2,'#d0c1a2');drawRect(x+7,y+8-bob,18,2,'#4c3932')}
+   if(npcIndex===1){drawRect(x+6,y+1-bob,18,3,'#b98b4e')}
+ }
  if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-2,34,49,'#ffffff66');
 }
-function background(){const s=stages[stage],g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,s.sky);g.addColorStop(1,stage===2||stage===4?'#65515a':'#b0a28a');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+function background(){const s=stages[stage],g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,s.sky);g.addColorStop(.58,stage>=2?'#766d70':'#c4a58a');g.addColorStop(1,'#b9a184');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+ // luz atmosférica e nuvens suaves em planos distantes
+ const sun=ctx.createRadialGradient(VW*.78,VH*.2,8,VW*.78,VH*.2,VW*.48);sun.addColorStop(0,'#ffe3ad55');sun.addColorStop(1,'#ffe3ad00');ctx.fillStyle=sun;ctx.fillRect(0,0,VW,VH);
  // Morros e casas distantes: cada camada acompanha a câmera em velocidade própria.
  for(let i=0;i<12;i++){const x=((i*190-camera*.09)%(VW+210))-100;const h=90+(i%4)*24;drawRect(x,VH-245-h,130,h,s.far);drawRect(x+8,VH-245-h+8,114,5,'#d7c2a044');for(let w=0;w<3;w++)drawRect(x+15+w*34,VH-245-h+24,17,19,'#e8c98c55')}
  // Camada intermediária: viela, fachadas irregulares, telhas e janelas.
- for(let i=0;i<10;i++){let x=((i*210-camera*.24)%(VW+230))-110;let y=VH-188-(i%3)*21;let colors=['#a47760','#c2a17a','#73877d','#9b6b5d','#6d7770'];drawRect(x,y,150,145,colors[i%5]);drawRect(x-4,y-7,158,9,'#493d39');drawRect(x+8,y+12,134,4,'#d8b58c55');for(let w=0;w<3;w++){drawRect(x+15+w*42,y+28,24,28,'#283d46');drawRect(x+18+w*42,y+31,18,22,'#91b5b0');drawRect(x+15+w*42,y+57,24,3,'#4b3d35')}drawRect(x+58,y+82,34,63,'#493b35');drawRect(x+4,y+139,142,6,'#51453d')}
+ for(let i=0;i<10;i++){let x=((i*210-camera*.24)%(VW+230))-110;let y=VH-188-(i%3)*21;let colors=['#a47760','#c2a17a','#73877d','#9b6b5d','#6d7770'];shadeRect(x,y,150,145,[[0,'#e0bd91'],[.12,colors[i%5]],[.72,colors[i%5]],[1,'#4d514c']]);drawRect(x,y,150,4,'#f0d2a0');drawRect(x+3,y+8,5,126,'#ffffff18');drawRect(x-4,y-7,158,9,'#493d39');drawRect(x-2,y-7,154,2,'#b89a79');for(let w=0;w<3;w++){drawRect(x+15+w*42,y+28,24,28,'#283d46');shadeRect(x+18+w*42,y+31,18,22,[[0,'#d5d3b0'],[.5,'#8fa9a2'],[1,'#405d60']]);drawRect(x+15+w*42,y+57,24,3,'#4b3d35');drawRect(x+19+w*42,y+34,2,17,'#e4d8b566')}drawRect(x+58,y+82,34,63,'#493b35');drawRect(x+61,y+85,28,57,'#735442');drawRect(x+4,y+139,142,6,'#51453d');drawRect(x+10,y+18,126,2,'#ffffff20')}
  // Fios cruzando a viela com leve oscilação.
  ctx.strokeStyle='#202a32aa';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(0,65+i*18);ctx.quadraticCurveTo(VW*.45,100+i*16+Math.sin(frame*.012+i)*4,VW,72+i*19);ctx.stroke()}
  for(let i=0;i<9;i++){let x=((i*150-camera*.43)%(VW+160))-80;drawRect(x,VH-88,42,24,'#423d37');drawRect(x+5,VH-82,31,11,'#7d6d5d')}
@@ -119,23 +149,32 @@ function background(){const s=stages[stage],g=ctx.createLinearGradient(0,0,0,VH)
  if(stage===0){for(let i=0;i<7;i++){let x=((i*310-camera*.32)%(VW+280))-120;drawRect(x,VH-175,140,90,['#a47760','#c2a17a','#73877d'][i%3]);drawRect(x+22,VH-153,23,25,'#9cc1bf');drawRect(x+85,VH-153,23,25,'#9cc1bf')}}
  if(stage===1){for(let i=0;i<8;i++){let x=((i*230-camera*.28)%(VW+200))-100;drawRect(x,VH-220,155,135,'#665c58');drawRect(x+20,VH-195,34,38,'#e5b78a');drawRect(x+85,VH-195,34,38,'#e5b78a')}}
  if(stage>=2){drawRect(0,VH-180,VW,110,'#151f2a55');for(let i=0;i<7;i++){let x=((i*270-camera*.22)%(VW+250))-100;drawRect(x,VH-250,170,180,'#1b2834');drawRect(x+20,VH-225,30,42,'#e9b76c55');drawRect(x+105,VH-225,30,42,'#e9b76c55')}}
- drawRect(0,VH-64,VW,64,s.ground);drawRect(0,VH-66,VW,7,'#d3bd8c');
- // chão de terra/cimento: rachaduras, pedras, manchas e remendos.
- for(let x=-(camera%83);x<VW;x+=83){drawRect(x+8,VH-51,13,3,'#282e2c66');drawRect(x+38,VH-32,19,4,'#c5b08a33');drawRect(x+60,VH-18,5,3,'#202a2a66');drawRect(x+25,VH-61,3,2,'#e0d1ad')}
- ctx.strokeStyle='#292f2e77';ctx.lineWidth=1;for(let i=0;i<8;i++){let x=((i*137-camera*.7)%(VW+60))-20;ctx.beginPath();ctx.moveTo(x,VH-62);ctx.lineTo(x+8,VH-52);ctx.lineTo(x+3,VH-44);ctx.stroke()}
- // poças discretas refletem o céu.
- for(let i=0;i<4;i++){let x=((i*260-camera*.5)%(VW+100))-40;drawRect(x,VH-25,28,4,'#9ab5b366');drawRect(x+4,VH-24,17,2,'#d1d8c766')}
+ // base do chão com gradiente real de cimento e terra
+ shadeRect(0,VH-66,VW,66,[[0,'#b3a18a'],[.12,'#77756c'],[.5,'#575b56'],[1,'#343d3b']]);
+ shadeRect(0,VH-68,VW,7,[[0,'#d9c6a0'],[.55,'#a68d6d'],[1,'#625b50']]);
+ // placas irregulares, bordas gastas e remendos
+ for(let x=-(camera%112);x<VW;x+=112){
+   shadeRect(x+5,VH-55,46,24,[[0,'#77776d55'],[.55,'#555e5b66'],[1,'#343d3d88']]);
+   drawRect(x+7,VH-53,42,1,'#c7b79a55');drawRect(x+10,VH-33,32,1,'#242e2d77');
+   drawRect(x+58,VH-18,21,4,'#252e2d77');drawRect(x+82,VH-47,8,3,'#c2b18d66');
+ }
+ // rachaduras bifurcadas e pequenos cascalhos
+ ctx.strokeStyle='#202a2a99';ctx.lineWidth=1;
+ for(let i=0;i<9;i++){let x=((i*137-camera*.7)%(VW+60))-20;ctx.beginPath();ctx.moveTo(x,VH-64);ctx.lineTo(x+8,VH-53);ctx.lineTo(x+3,VH-44);ctx.lineTo(x+12,VH-37);ctx.moveTo(x+3,VH-44);ctx.lineTo(x-5,VH-39);ctx.stroke()}
+ for(let i=0;i<22;i++){let x=((i*61-camera*.82)%(VW+40))-20,y=VH-12-(i*17%44);drawRect(x,y,3+(i%3),2,i%2?'#c4b59a88':'#202a2a88')}
+ // poças com reflexo e borda úmida
+ for(let i=0;i<4;i++){let x=((i*260-camera*.5)%(VW+100))-40;shadeRect(x,VH-25,31,5,[[0,'#a9c1bc99'],[.5,'#607d7eaa'],[1,'#303f43aa']],false);drawRect(x+4,VH-25,18,1,'#e0e0c988')}
 }
 function draw(){const s=stages[stage];background();ctx.save();ctx.translate(-camera,0);
- platforms.forEach(p=>{drawRect(p.x,p.y,p.w,p.h,'#4d4642');drawRect(p.x,p.y,p.w,5,'#b49b72')});
- hazards.forEach((h,i)=>{drawRect(h.x,VH-66-h.h,h.w,h.h,stage===2?'#8a5b55':'#78665b');drawRect(h.x-3,VH-66-h.h,h.w+6,5,'#d3a96b')});
- npcs.forEach(n=>{drawPerson(n.x,VH-110,n.shirt,false);drawRect(n.x-3,VH-119,34,2,'#17232b');if(!n.talked){drawRect(n.x+9,VH-142,12,12,'#f0d08a');drawRect(n.x+13,VH-138,4,4,'#3b342c')}}); 
+ platforms.forEach(p=>{shadeRect(p.x,p.y,p.w,p.h,[[0,'#a99b84'],[.18,'#746e65'],[.65,'#4d4b47'],[1,'#292f31']]);drawRect(p.x,p.y,p.w,3,'#d0b993');drawRect(p.x+3,p.y+5,p.w-6,2,'#c2b49a55');for(let q=0;q<Math.floor(p.w/18);q++)drawRect(p.x+q*18+5,p.y+9,7,2,'#252c2d66')});
+ hazards.forEach((h,i)=>{const hy=VH-66-h.h;shadeRect(h.x,hy,h.w,h.h,[[0,'#c0a98b'],[.22,'#8d7967'],[.7,'#62574f'],[1,'#393b3a']]);drawRect(h.x-3,hy,h.w+6,4,'#d7c19a');drawRect(h.x+3,hy+7,h.w-7,2,'#e1c9a044');drawRect(h.x+5,hy+h.h-5,h.w-10,2,'#252b2c88')});
+ npcs.forEach(n=>{drawPerson(n.x,VH-110,n.shirt,false,n.type);drawRect(n.x-3,VH-119,34,2,'#17232b');if(!n.talked){const pulse=1+Math.sin(frame*.08)*1.5;drawRect(n.x+10,VH-145-pulse,12,12,'#f0d08a');drawRect(n.x+14,VH-141-pulse,4,4,'#3b342c');drawRect(n.x+15,VH-132-pulse,2,3,'#f0d08a')}}); 
  markers.forEach((m,i)=>{if(m.used)return;drawRect(m.x,VH-125,28,48,'#202d34');drawRect(m.x+5,VH-119,18,10,'#e7bf70');drawRect(m.x+12,VH-146,5,20,'#f3d68e');drawRect(m.x+5,VH-151,20,8,'#f3d68e')});
  drawRect(goalX,VH-126,48,62,'#202b30');drawRect(goalX+9,VH-116,30,52,'#d4bd8c');drawPerson(player.x,player.y,'#4e8290',true);ctx.restore();
  // subtle atmospheric particles
  for(let i=0;i<15;i++){let x=(i*97+frame*.35)%VW,y=(i*53+frame*.12)%(VH-90);drawRect(x,y,2,2,'#ffffff25')}
 }
-function interact(){const npc=npcs.find(n=>Math.abs(player.x-n.x)<72&&!n.talked);if(npc){npc.talked=true;mode='talk';show('CONVERSA · '+npc.name,npc.name,'<p>'+npc.line+'</p><p>Às vezes, ouvir alguém do bairro pode fazer Lucas enxergar o que está acontecendo ao redor.</p>','CONTINUAR',()=>{close();mode='play'});return}const m=markers.find(m=>!m.used&&Math.abs(player.x-m.x)<85);if(m){m.used=true;openChoice(m);return}if(player.x>goalX-70){if(markers.every(x=>x.used))finishStage();else hint('Ainda há uma conversa pendente.')}else hint('Aproxime-se de uma pessoa ou ponto marcado para conversar.')}
+function interact(){const npc=npcs.find(n=>Math.abs(player.x-n.x)<72&&!n.talked);if(npc){npc.talked=true;mode='talk';show('CONVERSA · '+npc.name,npc.name,'<p>'+npc.line+'</p><p>'+npc.reply+'</p><p class="dialog-note">'+npc.prompt+'</p>','CONTINUAR',()=>{close();mode='play'});return}const m=markers.find(m=>!m.used&&Math.abs(player.x-m.x)<85);if(m){m.used=true;openChoice(m);return}if(player.x>goalX-70){if(markers.every(x=>x.used))finishStage();else hint('Ainda há uma conversa pendente.')}else hint('Aproxime-se de uma pessoa ou ponto marcado para conversar.')}
 function openChoice(m){const s=stages[stage];let options=s.choices.map((c,i)=>'<button class="choice" data-choice="'+i+'">'+c[0]+'<small>'+c[1]+'</small></button>').join('');show('DECISÃO · '+s.place,'O QUE LUCAS VAI FAZER?', '<p>'+s.scene+'</p><div class="choices">'+options+'</div>',null);dialog.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const c=s.choices[+b.dataset.choice];applyChoice(c[2]);choicesMade.push(c[2]);show('CONSEQUÊNCIAS',c[0],'<p>'+consequence(c[2])+'</p><p>As escolhas acumulam consequências. Nem sempre o dinheiro recebido mostra o custo real de uma decisão.</p>','CONTINUAR',()=>close())})}
 function applyChoice(c){if(c==='accept'){change({cash:260,stress:8,energy:-5});greed++}if(c==='refuse'){change({cash:25,stress:-3});trust++}if(c==='continue'){change({cash:430,stress:12,energy:-8});greed++}if(c==='stop'){change({stress:5});trust++}if(c==='greed'){change({cash:650,stress:22,energy:-12});greed+=2}if(c==='exit'){change({stress:-7,energy:4});trust+=2}if(c==='help'){change({stress:3});trust+=2}if(c==='alone'){change({stress:18,energy:-10});greed++}updateStats()}
 function consequence(c){const map={accept:'Lucas recebe dinheiro, mas cruza uma linha que não deveria ter cruzado. A necessidade não apaga o risco nem o dano envolvido.',refuse:'A situação financeira continua difícil. Ainda assim, Lucas evita entrar em uma atividade que pode destruir vidas — inclusive a dele.',continue:'O dinheiro ajuda em casa, mas Lucas começa a esconder a verdade. A mentira passa a fazer parte da rotina.',stop:'Parar não resolve tudo de uma vez. Lucas terá de enfrentar as consequências e buscar apoio para recomeçar.',greed:'Ele passa a medir tudo pelo valor que recebe. Quanto mais ganha, mais difícil fica abandonar o ciclo.',exit:'Pedir ajuda não é simples. Mas reconhecer o problema abre uma possibilidade de sair antes que seja tarde.',help:'Lucas procura apoio e começa a contar o que aconteceu. Não há garantia de que tudo ficará bem, mas ele deixa de enfrentar o perigo sozinho.',alone:'O orgulho e o medo isolam Lucas. Ele tenta controlar uma situação que já está muito maior do que ele.'};return map[c]||'Uma escolha tem consequências que nem sempre aparecem na mesma hora.'}
