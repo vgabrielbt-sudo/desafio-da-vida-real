@@ -88,7 +88,7 @@ function hint(s){$('hint').textContent=s;$('hint').classList.add('show');hintTim
 function beginStage(){const s=stages[stage];$('chapter').textContent=s.name;$('objectiveText').textContent=s.goal;player={x:70,y:VH-90,w:29,h:43,vx:0,vy:0,onGround:false,face:1,inv:0};camera=0;worldTime=0;platforms=[];hazards=[];markers=[];goalX=s.length-130;
  for(let i=0;i<13;i++){const x=270+i*165+(i%3)*25;platforms.push({x,y:VH-105-(i%3)*40,w:90+(i%2)*32,h:14})}
  for(let i=0;i<12;i++){const x=390+i*175;hazards.push({x,w:35+(i%3)*12,h:22+(i%2)*17})}
- for(let i=0;i<3;i++)markers.push({x:650+i*(s.length-1000)/3,used:false});
+ markers.push({x:Math.round(s.length*.66),used:false});
  show('CAPÍTULO '+(stage+1)+' / 5',s.name,s.intro+'<p><strong>'+s.place+'</strong> · Use ◀ ▶ para andar, ▲ para pular e INTERAGIR nos pontos marcados.</p>','ENTRAR NA FASE',()=>{close();mode='play'});
 }
 function drawRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
