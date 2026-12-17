@@ -78,37 +78,62 @@ const stages=[
  {name:'5 · A ÚLTIMA ENTREGA',place:'A ÚLTIMA NOITE',sky:'#1c2737',far:'#111b27',ground:'#34363d',length:2300,goal:'Chegue ao último ponto. Esta é a decisão final de Lucas.',intro:'Lucas está no limite. A família sente que algo está errado, e o dinheiro acumulado já não traz tranquilidade. Ele sai para resolver o último compromisso, sem saber se conseguirá voltar.',scene:'A noite termina em violência. Lucas é morto. Não existe recompensa, fase secreta ou dinheiro capaz de desfazer o que aconteceu. Sua família fica com a ausência, as perguntas e consequências que não escolheu viver.',choices:[['Encarar a verdade sobre o caminho','Ver o que restou depois de todas as escolhas.','truth']]}
 ];
 let player={x:75,y:0,w:29,h:43,vx:0,vy:0,onGround:false,face:1,inv:0};
-let platforms=[],hazards=[],markers=[],goalX=0,worldTime=0;
+let platforms=[],hazards=[],markers=[],npcs=[],goalX=0,worldTime=0;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function updateStats(){for(const k of ['energy','stress']){$(k).style.width=stats[k]+'%';$(k+'N').textContent=Math.round(stats[k])} $('cash').style.width=clamp(stats.cash/1600*100,0,100)+'%';$('cashN').textContent='R$ '+stats.cash.toLocaleString('pt-BR')}
 function change(d){for(const k in d){if(k==='cash')stats.cash=Math.max(0,stats.cash+d[k]);else stats[k]=clamp(stats[k]+d[k],0,100)}updateStats()}
 function show(kicker,title,body,button,fn){dialogLock=true;overlay.classList.remove('hidden');dialog.innerHTML='<div class="kicker">'+kicker+'</div><h1>'+title+'</h1>'+body+(button?'<button class="primary" id="dialogAction">'+button+'</button>':'');if(button)$('dialogAction').onclick=fn}
 function close(){overlay.classList.add('hidden');dialogLock=false}
 function hint(s){$('hint').textContent=s;$('hint').classList.add('show');hintTimer=2.4}
-function beginStage(){const s=stages[stage];$('chapter').textContent=s.name;$('objectiveText').textContent=s.goal;player={x:70,y:VH-90,w:29,h:43,vx:0,vy:0,onGround:false,face:1,inv:0};camera=0;worldTime=0;platforms=[];hazards=[];markers=[];goalX=s.length-130;
+function beginStage(){const s=stages[stage];$('chapter').textContent=s.name;$('objectiveText').textContent=s.goal;player={x:70,y:VH-90,w:29,h:43,vx:0,vy:0,onGround:false,face:1,inv:0};camera=0;worldTime=0;platforms=[];hazards=[];markers=[];npcs=[];goalX=s.length-130;
  for(let i=0;i<13;i++){const x=270+i*165+(i%3)*25;platforms.push({x,y:VH-105-(i%3)*40,w:90+(i%2)*32,h:14})}
  for(let i=0;i<12;i++){const x=390+i*175;hazards.push({x,w:35+(i%3)*12,h:22+(i%2)*17})}
- markers.push({x:Math.round(s.length*.66),used:false});
+ markers.push({x:Math.round(s.length*.66),used:false});\n const npcLines=[['Dona Cida','A gente só quer uma vida mais tranquila, meu filho. Não precisa carregar tudo sozinho.'],['Juninho','Tem gente que aparece oferecendo dinheiro rápido. Mas ninguém conta o preço depois.'],['Seu Naldo','Trabalho honesto demora, mas tu consegue dormir sem olhar por cima do ombro.'],['Bia','Lucas, tu anda estranho. Se tiver acontecendo alguma coisa, conversa comigo.']];\n for(let i=0;i<4;i++)npcs.push({x:230+i*430+(stage*83)%170,name:npcLines[i][0],line:npcLines[i][1],talked:false,shirt:['#a96c54','#567b78','#b08b4c','#79648e'][i]});
  show('CAPÍTULO '+(stage+1)+' / 5',s.name,s.intro+'<p><strong>'+s.place+'</strong> · Use ◀ ▶ para andar, ▲ para pular e INTERAGIR nos pontos marcados.</p>','ENTRAR NA FASE',()=>{close();mode='play'});
 }
 function drawRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function drawPerson(x,y,shirt='#bd875f',isPlayer=false){drawRect(x+5,y,19,9,'#20252b');drawRect(x+4,y+8,22,16,'#d6a17b');drawRect(x+8,y+13,3,3,'#20252b');drawRect(x+19,y+13,3,3,'#20252b');drawRect(x+2,y+24,27,12,shirt);drawRect(x+4,y+36,8,8,'#20242a');drawRect(x+19,y+36,8,8,'#20242a');if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-2,34,47,'#ffffff66')}
+function drawPerson(x,y,shirt='#bd875f',isPlayer=false){
+ const step=isPlayer&&Math.abs(player.vx)>1&&player.onGround?Math.sin(frame*.34)*3:0;
+ const bob=isPlayer&&player.onGround&&Math.abs(player.vx)>1?Math.abs(Math.sin(frame*.34))*1.5:0;
+ // sombra e pernas articuladas
+ ctx.fillStyle='#11182066';ctx.beginPath();ctx.ellipse(x+15,y+44,13,3,0,0,Math.PI*2);ctx.fill();
+ drawRect(x+7,y+34+step,7,10-step,'#273039');drawRect(x+18,y+34-step,7,10+step,'#273039');
+ drawRect(x+5,y+22-bob,20,15,shirt);drawRect(x+2,y+24-bob,5,12,shirt);drawRect(x+23,y+24-bob,5,12,shirt);
+ drawRect(x+7,y+5-bob,16,18,'#b97855');drawRect(x+9,y+9-bob,3,3,'#171e24');drawRect(x+19,y+9-bob,3,3,'#171e24');
+ // cabelo, boné e aba do Lucas
+ if(isPlayer){drawRect(x+5,y+2-bob,20,6,'#20252b');drawRect(x+8,y-2-bob,16,5,'#314d61');drawRect(x+20,y+1-bob,13,3,'#314d61');drawRect(x+13,y+15-bob,5,2,'#f0d2b0')}
+ else {drawRect(x+5,y+2-bob,20,7,'#28262a')}
+ if(isPlayer&&player.inv>0&&Math.floor(frame/5)%2===0)drawRect(x-2,y-2,34,49,'#ffffff66');
+}
 function background(){const s=stages[stage],g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,s.sky);g.addColorStop(1,stage===2||stage===4?'#65515a':'#b0a28a');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
- for(let i=0;i<9;i++){const x=((i*220-camera*.16)%(VW+220))-110;drawRect(x,85+(i%3)*35,95,stage===0?100:150,s.far);drawRect(x+12,105+(i%3)*35,12,14,'#e8c98c66');drawRect(x+42,105+(i%3)*35,12,14,'#e8c98c66');drawRect(x+70,105+(i%3)*35,12,14,'#e8c98c66')}
+ // Morros e casas distantes: cada camada acompanha a câmera em velocidade própria.
+ for(let i=0;i<12;i++){const x=((i*190-camera*.09)%(VW+210))-100;const h=90+(i%4)*24;drawRect(x,VH-245-h,130,h,s.far);drawRect(x+8,VH-245-h+8,114,5,'#d7c2a044');for(let w=0;w<3;w++)drawRect(x+15+w*34,VH-245-h+24,17,19,'#e8c98c55')}
+ // Camada intermediária: viela, fachadas irregulares, telhas e janelas.
+ for(let i=0;i<10;i++){let x=((i*210-camera*.24)%(VW+230))-110;let y=VH-188-(i%3)*21;let colors=['#a47760','#c2a17a','#73877d','#9b6b5d','#6d7770'];drawRect(x,y,150,145,colors[i%5]);drawRect(x-4,y-7,158,9,'#493d39');drawRect(x+8,y+12,134,4,'#d8b58c55');for(let w=0;w<3;w++){drawRect(x+15+w*42,y+28,24,28,'#283d46');drawRect(x+18+w*42,y+31,18,22,'#91b5b0');drawRect(x+15+w*42,y+57,24,3,'#4b3d35')}drawRect(x+58,y+82,34,63,'#493b35');drawRect(x+4,y+139,142,6,'#51453d')}
+ // Fios cruzando a viela com leve oscilação.
+ ctx.strokeStyle='#202a32aa';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(0,65+i*18);ctx.quadraticCurveTo(VW*.45,100+i*16+Math.sin(frame*.012+i)*4,VW,72+i*19);ctx.stroke()}
+ for(let i=0;i<9;i++){let x=((i*150-camera*.43)%(VW+160))-80;drawRect(x,VH-88,42,24,'#423d37');drawRect(x+5,VH-82,31,11,'#7d6d5d')}
+
  if(stage===0){for(let i=0;i<7;i++){let x=((i*310-camera*.32)%(VW+280))-120;drawRect(x,VH-175,140,90,['#a47760','#c2a17a','#73877d'][i%3]);drawRect(x+22,VH-153,23,25,'#9cc1bf');drawRect(x+85,VH-153,23,25,'#9cc1bf')}}
  if(stage===1){for(let i=0;i<8;i++){let x=((i*230-camera*.28)%(VW+200))-100;drawRect(x,VH-220,155,135,'#665c58');drawRect(x+20,VH-195,34,38,'#e5b78a');drawRect(x+85,VH-195,34,38,'#e5b78a')}}
  if(stage>=2){drawRect(0,VH-180,VW,110,'#151f2a55');for(let i=0;i<7;i++){let x=((i*270-camera*.22)%(VW+250))-100;drawRect(x,VH-250,170,180,'#1b2834');drawRect(x+20,VH-225,30,42,'#e9b76c55');drawRect(x+105,VH-225,30,42,'#e9b76c55')}}
- drawRect(0,VH-64,VW,64,s.ground);drawRect(0,VH-66,VW,7,'#d3bd8c');for(let x=-(camera%72);x<VW;x+=72)drawRect(x,VH-42,30,4,'#ffffff1b');
+ drawRect(0,VH-64,VW,64,s.ground);drawRect(0,VH-66,VW,7,'#d3bd8c');
+ // chão de terra/cimento: rachaduras, pedras, manchas e remendos.
+ for(let x=-(camera%83);x<VW;x+=83){drawRect(x+8,VH-51,13,3,'#282e2c66');drawRect(x+38,VH-32,19,4,'#c5b08a33');drawRect(x+60,VH-18,5,3,'#202a2a66');drawRect(x+25,VH-61,3,2,'#e0d1ad')}
+ ctx.strokeStyle='#292f2e77';ctx.lineWidth=1;for(let i=0;i<8;i++){let x=((i*137-camera*.7)%(VW+60))-20;ctx.beginPath();ctx.moveTo(x,VH-62);ctx.lineTo(x+8,VH-52);ctx.lineTo(x+3,VH-44);ctx.stroke()}
+ // poças discretas refletem o céu.
+ for(let i=0;i<4;i++){let x=((i*260-camera*.5)%(VW+100))-40;drawRect(x,VH-25,28,4,'#9ab5b366');drawRect(x+4,VH-24,17,2,'#d1d8c766')}
 }
 function draw(){const s=stages[stage];background();ctx.save();ctx.translate(-camera,0);
  platforms.forEach(p=>{drawRect(p.x,p.y,p.w,p.h,'#4d4642');drawRect(p.x,p.y,p.w,5,'#b49b72')});
  hazards.forEach((h,i)=>{drawRect(h.x,VH-66-h.h,h.w,h.h,stage===2?'#8a5b55':'#78665b');drawRect(h.x-3,VH-66-h.h,h.w+6,5,'#d3a96b')});
+ npcs.forEach(n=>{drawPerson(n.x,VH-110,n.shirt,false);drawRect(n.x-3,VH-119,34,2,'#17232b');if(!n.talked){drawRect(n.x+9,VH-142,12,12,'#f0d08a');drawRect(n.x+13,VH-138,4,4,'#3b342c')}}); 
  markers.forEach((m,i)=>{if(m.used)return;drawRect(m.x,VH-125,28,48,'#202d34');drawRect(m.x+5,VH-119,18,10,'#e7bf70');drawRect(m.x+12,VH-146,5,20,'#f3d68e');drawRect(m.x+5,VH-151,20,8,'#f3d68e')});
  drawRect(goalX,VH-126,48,62,'#202b30');drawRect(goalX+9,VH-116,30,52,'#d4bd8c');drawPerson(player.x,player.y,'#4e8290',true);ctx.restore();
  // subtle atmospheric particles
  for(let i=0;i<15;i++){let x=(i*97+frame*.35)%VW,y=(i*53+frame*.12)%(VH-90);drawRect(x,y,2,2,'#ffffff25')}
 }
-function interact(){const m=markers.find(m=>!m.used&&Math.abs(player.x-m.x)<85);if(m){m.used=true;openChoice(m);return}if(player.x>goalX-70){if(markers.every(x=>x.used))finishStage();else hint('Ainda há uma conversa pendente.')}else hint('Aproxime-se de um ponto marcado para interagir.')}
+function interact(){const npc=npcs.find(n=>Math.abs(player.x-n.x)<72&&!n.talked);if(npc){npc.talked=true;mode='talk';show('CONVERSA · '+npc.name,npc.name,'<p>'+npc.line+'</p><p>Às vezes, ouvir alguém do bairro pode fazer Lucas enxergar o que está acontecendo ao redor.</p>','CONTINUAR',()=>{close();mode='play'});return}const m=markers.find(m=>!m.used&&Math.abs(player.x-m.x)<85);if(m){m.used=true;openChoice(m);return}if(player.x>goalX-70){if(markers.every(x=>x.used))finishStage();else hint('Ainda há uma conversa pendente.')}else hint('Aproxime-se de uma pessoa ou ponto marcado para conversar.')}
 function openChoice(m){const s=stages[stage];let options=s.choices.map((c,i)=>'<button class="choice" data-choice="'+i+'">'+c[0]+'<small>'+c[1]+'</small></button>').join('');show('DECISÃO · '+s.place,'O QUE LUCAS VAI FAZER?', '<p>'+s.scene+'</p><div class="choices">'+options+'</div>',null);dialog.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const c=s.choices[+b.dataset.choice];applyChoice(c[2]);choicesMade.push(c[2]);show('CONSEQUÊNCIAS',c[0],'<p>'+consequence(c[2])+'</p><p>As escolhas acumulam consequências. Nem sempre o dinheiro recebido mostra o custo real de uma decisão.</p>','CONTINUAR',()=>close())})}
 function applyChoice(c){if(c==='accept'){change({cash:260,stress:8,energy:-5});greed++}if(c==='refuse'){change({cash:25,stress:-3});trust++}if(c==='continue'){change({cash:430,stress:12,energy:-8});greed++}if(c==='stop'){change({stress:5});trust++}if(c==='greed'){change({cash:650,stress:22,energy:-12});greed+=2}if(c==='exit'){change({stress:-7,energy:4});trust+=2}if(c==='help'){change({stress:3});trust+=2}if(c==='alone'){change({stress:18,energy:-10});greed++}updateStats()}
 function consequence(c){const map={accept:'Lucas recebe dinheiro, mas cruza uma linha que não deveria ter cruzado. A necessidade não apaga o risco nem o dano envolvido.',refuse:'A situação financeira continua difícil. Ainda assim, Lucas evita entrar em uma atividade que pode destruir vidas — inclusive a dele.',continue:'O dinheiro ajuda em casa, mas Lucas começa a esconder a verdade. A mentira passa a fazer parte da rotina.',stop:'Parar não resolve tudo de uma vez. Lucas terá de enfrentar as consequências e buscar apoio para recomeçar.',greed:'Ele passa a medir tudo pelo valor que recebe. Quanto mais ganha, mais difícil fica abandonar o ciclo.',exit:'Pedir ajuda não é simples. Mas reconhecer o problema abre uma possibilidade de sair antes que seja tarde.',help:'Lucas procura apoio e começa a contar o que aconteceu. Não há garantia de que tudo ficará bem, mas ele deixa de enfrentar o perigo sozinho.',alone:'O orgulho e o medo isolam Lucas. Ele tenta controlar uma situação que já está muito maior do que ele.'};return map[c]||'Uma escolha tem consequências que nem sempre aparecem na mesma hora.'}
@@ -120,7 +145,7 @@ function physics(dt){if(mode!=='play'||dialogLock)return;const s=stages[stage],d
  for(const h of hazards){if(player.x+player.w>h.x&&player.x<h.x+h.w&&player.y+player.h>floor-h.h+5&&player.y<floor&&player.inv<=0){player.inv=1.1;player.vy=-220;change({energy:-5,stress:4});hint('Lucas se machucou. Cuidado com os obstáculos.')}}if(player.inv>0)player.inv-=dt;
  camera=clamp(player.x-VW*.35,0,Math.max(0,s.length-VW+100));worldTime+=dt;
  if(keys.interact){keys.interact=false;interact()}
- if(player.x>=goalX-20){if(markers.every(m=>m.used))finishStage();else{player.x=goalX-30;hint('Converse em todos os pontos marcados antes de seguir.')}}
+ if(player.x>=goalX-20){if(markers.every(m=>m.used))finishStage();else{player.x=goalX-30;hint('Converse no ponto marcado antes de seguir.')}}
  if(stats.energy<=0){change({stress:5});stats.energy=12;updateStats();hint('Lucas está exausto. Continue com cuidado.')}
 }
 function loop(t){const dt=Math.min(.032,(t-(last||t))/1000);last=t;frame++;if(mode==='play')physics(dt);draw();if(hintTimer>0){hintTimer-=dt;if(hintTimer<=0)$('hint').classList.remove('show')}requestAnimationFrame(loop)}
