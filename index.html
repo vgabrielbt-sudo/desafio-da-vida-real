@@ -117,7 +117,7 @@ function finale(){mode='end';const bad=greed>=2||choicesMade.includes('alone')||
 function physics(dt){if(mode!=='play'||dialogLock)return;const s=stages[stage],dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*230;if(dir)player.face=dir;player.x=clamp(player.x+player.vx*dt,0,s.length);if(keys.jump&&player.onGround){player.vy=-480;player.onGround=false;keys.jump=false}
  player.vy+=1120*dt;player.y+=player.vy*dt;const floor=VH-66;if(player.y+player.h>=floor){player.y=floor-player.h;player.vy=0;player.onGround=true}else player.onGround=false;
  for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+18&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}}
- for(const h of hazards){if(player.x+player.w>h.x&&player.x<p.x+h.x*0+h.w&&player.y+player.h>floor-h.h+5&&player.y<floor&&player.inv<=0){player.inv=1.1;player.vy=-220;change({energy:-5,stress:4});hint('Lucas se machucou. Cuidado com os obstáculos.')}}if(player.inv>0)player.inv-=dt;
+ for(const h of hazards){if(player.x+player.w>h.x&&player.x<h.x+h.w&&player.y+player.h>floor-h.h+5&&player.y<floor&&player.inv<=0){player.inv=1.1;player.vy=-220;change({energy:-5,stress:4});hint('Lucas se machucou. Cuidado com os obstáculos.')}}if(player.inv>0)player.inv-=dt;
  camera=clamp(player.x-VW*.35,0,Math.max(0,s.length-VW+100));worldTime+=dt;
  if(keys.interact){keys.interact=false;interact()}
  if(player.x>=goalX-20){if(markers.every(m=>m.used))finishStage();else{player.x=goalX-30;hint('Converse em todos os pontos marcados antes de seguir.')}}
