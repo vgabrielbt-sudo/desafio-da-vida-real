@@ -1,16 +1,19 @@
-# Desafio da Vida Real
+# Desafio da Vida Real — Pixel Quest
 
 Jogo de navegador em pixel art sobre autocuidado e equilíbrio no cotidiano profissional.
 
 ## Como jogar
-- Abra `index.html` no navegador ou publique o repositório na Vercel.
-- Tome decisões em quatro situações: organização, alimentação e descanso, estresse e trabalho em equipe.
-- Acompanhe os indicadores de energia, bem-estar, estresse e equipe. Cada escolha altera os indicadores e influencia o final.
+- Computador: use A/D ou as setas para andar e Espaço, W ou seta para cima para pular.
+- Celular: use os botões na tela para andar para os lados e pular.
+- Atravesse a cidade em uma fase de plataforma com obstáculos e limite de tempo.
+- No escritório, escolha como reagir à pressão e às provocações do chefe.
+- Tome decisões sobre alimentação, descanso e trabalho em equipe.
+- Acompanhe energia, estresse, saúde e equipe; suas escolhas alteram o resultado.
 
 ## Publicar na Vercel
 1. Acesse https://vercel.com/new.
 2. Importe `vgabrielbt-sudo/desafio-da-vida-real`.
-3. Mantenha o framework como **Other** (projeto estático), sem build command e sem output directory customizado.
+3. Use o framework **Other** (site estático), sem build command e sem output directory customizado.
 4. Clique em Deploy.
 
-Não há dependências, banco de dados ou variáveis de ambiente.
+Não precisa de backend, banco de dados ou dependências para instalar.
