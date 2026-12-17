@@ -189,16 +189,33 @@ function background(){
  // Morros distantes em três silhuetas, cada uma com velocidade própria.
  const hills=[{y:VH*.48,c:night?'#263746':'#668b89',f:.045},{y:VH*.53,c:night?'#202f3d':'#557b79',f:.075},{y:VH*.59,c:night?'#1b2a37':'#456b68',f:.11}];
  hills.forEach((h,j)=>{ctx.fillStyle=h.c;ctx.beginPath();ctx.moveTo(0,VH);for(let x=0;x<=VW+20;x+=20){let yy=h.y-Math.sin((x+camera*h.f+j*80)/125)*26-Math.sin((x+camera*h.f)/49)*7;ctx.lineTo(x,yy)}ctx.lineTo(VW,VH);ctx.closePath();ctx.fill()});
- // Casas distantes: silhuetas compactas, menos contraste que o plano jogável.
- for(let i=0;i<30;i++){let x=((i*83-camera*.13)%(VW+100))-45,y=VH*.48+(i%4)*17,w=57+(i%3)*10,h=37+(i%4)*8;let c=night?'#263642':['#647c78','#71877d','#8a8170'][i%3];drawRect(x,y,w,h,c);drawRect(x-3,y-4,w+6,5,night?'#182833':'#4f625e');for(let q=0;q<2;q++)drawRect(x+8+q*25,y+12,10,12,night?'#b68a5a66':'#d7c59a77')}
+ // Primeira encosta: uma massa contínua liga as construções ao terreno.
+ ctx.fillStyle=night?'#202f39':'#607b70';ctx.beginPath();ctx.moveTo(0,VH*.79);
+ for(let x=0;x<=VW+24;x+=24){const ridge=VH*(.665+Math.sin((x+camera*.13)/155)*.025+Math.sin((x+camera*.13)/61)*.009);ctx.lineTo(x,ridge)}
+ ctx.lineTo(VW,VH*.88);ctx.lineTo(0,VH*.88);ctx.closePath();ctx.fill();
+ // Casas distantes apoiadas na encosta, com base alinhada ao relevo.
+ for(let i=0;i<30;i++){
+  const x=((i*83-camera*.13)%(VW+100))-45,w=57+(i%3)*10,h=VH*(.075+(i%4)*.009);
+  const base=VH*(.685+Math.sin((x+camera*.13)/155)*.025+Math.sin((x+camera*.13)/61)*.009),y=base-h;
+  const c=night?'#263642':['#647c78','#71877d','#8a8170'][i%3];
+  drawRect(x,y,w,h,c);drawRect(x-3,y-4,w+6,5,night?'#182833':'#4f625e');
+  drawRect(x+3,base-3,w-6,3,night?'#182833':'#4c625b');
+  for(let q=0;q<2;q++)drawRect(x+8+q*25,y+12,10,12,night?'#b68a5a66':'#d7c59a77');
+ }
  // Vegetação tropical em silhuetas de blocos entre as casas.
  for(let i=0;i<18;i++){let x=((i*91-camera*.2)%(VW+100))-35,y=VH*.63-(i%3)*15;drawRect(x+10,y+13,5,28,night?'#293d37':'#536c4b');drawRect(x,y,25,19,night?'#29443b':'#557b50');drawRect(x+7,y-7,23,17,night?'#315044':'#6c8d55');drawRect(x+18,y+5,16,15,night?'#253f37':'#4c704a')}
- // Morro habitado: blocos de casas irregulares, fachadas coloridas e lajes.
+ // Encosta principal: terra contínua por trás das casas, com pequenos degraus e contenções.
+ ctx.fillStyle=night?'#293a3e':'#796f5b';ctx.beginPath();ctx.moveTo(0,VH*.88);
+ for(let x=0;x<=VW+20;x+=20){const ridge=VH*(.835+Math.sin((x+camera*.29)/190)*.025+Math.sin((x+camera*.29)/72)*.012);ctx.lineTo(x,ridge)}
+ ctx.lineTo(VW,VH*.9);ctx.lineTo(0,VH*.9);ctx.closePath();ctx.fill();
+ // Morro habitado: casas assentadas em patamares; todas encostam no chão da encosta.
  const wallColors=night?['#4b5052','#55504d','#414e53','#65534b']:['#d2a16f','#d7c4a0','#8da99b','#c47e68','#7297a1','#d6b65f','#a8a18b','#b87559'];
  for(let i=0;i<17;i++){
-  let x=((i*91-camera*.29)%(VW+150))-65,step=i%5,y=VH*.55-step*18-(i%3)*8,w=67+(i%4)*9,h=61+(i%3)*12,c=wallColors[i%wallColors.length];
+  let x=((i*91-camera*.29)%(VW+150))-65;
+  const base=VH*(.835+Math.sin((x+camera*.29)/190)*.025+Math.sin((x+camera*.29)/72)*.012);
+  let w=67+(i%4)*9,h=VH*(.115+(i%3)*.018),y=base-h,c=wallColors[i%wallColors.length];
   shadeRect(x,y,w,h,[[0,night?'#858078': '#f0d1a0'],[.08,c],[.72,c],[1,night?'#282f34':'#66564b']]);
-  drawRect(x-3,y-5,w+6,6,night?'#343d43':'#554a40');drawRect(x+3,y+3,w-6,2,night?'#b8a17a55':'#fff0c077');
+  drawRect(x-3,y-5,w+6,6,night?'#343d43':'#554a40');drawRect(x+3,y+3,w-6,2,night?'#b8a17a55':'#fff0c077');drawRect(x-2,base-4,w+4,5,night?'#242d31':'#665744');drawRect(x+2,base-1,w-4,2,night?'#171f23':'#473f35');
   // Reboco falhado e tijolos aparentes.
   for(let q=0;q<4;q++){let bx=x+5+(q*17+i*7)%(w-18),by=y+18+(q*13)%(h-25);drawRect(bx,by,8+(q%2)*5,3,night?'#c0a17b55':'#79574677');drawRect(bx+2,by+4,5,2,night?'#171f25':'#a96f51')}
   // Janelas com moldura, vidro e sombra.
